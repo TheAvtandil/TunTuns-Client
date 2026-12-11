@@ -98,13 +98,17 @@ public class SandboxTitleScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         // Rail header typography
+        String mcVersion = TunTunClientMod.getMinecraftVersion();
+        String clientVersion = TunTunClientMod.getClientVersion();
+
         SandboxRenderUtils.drawText(graphics, this.font, "TUNTUN'S CLIENT",
                 railX + 12, railY + 9, SandboxTheme.TEXT_PRIMARY, false);
-        SandboxRenderUtils.drawText(graphics, this.font, "SANDBOX // MC 26.3",
+        SandboxRenderUtils.drawText(graphics, this.font, "SANDBOX // MC " + mcVersion,
                 railX + 12, railY + 20, SandboxTheme.TEXT_MUTED, false);
 
-        // Subtle bottom-left build watermark
-        SandboxRenderUtils.drawText(graphics, this.font, "TunTun's Client 1.0.0 • Fabric 26.3",
+        // Subtle bottom-left build watermark (reads live mod_version from fabric.mod.json / gradle.properties)
+        SandboxRenderUtils.drawText(graphics, this.font,
+                TunTunClientMod.CLIENT_NAME + " " + clientVersion + " • Fabric " + mcVersion,
                 10, this.height - 16, SandboxTheme.TEXT_MUTED, false);
     }
 
