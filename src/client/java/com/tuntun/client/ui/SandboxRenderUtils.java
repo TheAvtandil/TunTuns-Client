@@ -181,6 +181,41 @@ public final class SandboxRenderUtils {
         graphics.text(font, Component.literal(text), x, y, color, shadow);
     }
 
+    /**
+     * Draws text clipped with "..." so it never overflows into adjacent buttons or panel borders.
+     */
+    public static void drawTrimmedText(
+            GuiGraphicsExtractor graphics,
+            Font font,
+            String text,
+            int x,
+            int y,
+            int maxWidth,
+            int color,
+            boolean shadow
+    ) {
+        drawText(graphics, font, trimToWidth(font, text, maxWidth), x, y, color, shadow);
+    }
+
+    public static String trimToWidth(Font font, String text, int maxWidth) {
+        if (text == null || text.isEmpty() || maxWidth <= 0) {
+            return "";
+        }
+        if (font.width(text) <= maxWidth) {
+            return text;
+        }
+        String ellipsis = "...";
+        int ellipsisWidth = font.width(ellipsis);
+        if (maxWidth <= ellipsisWidth) {
+            return "";
+        }
+        int end = text.length();
+        while (end > 0 && font.width(text.substring(0, end)) + ellipsisWidth > maxWidth) {
+            end--;
+        }
+        return text.substring(0, end) + ellipsis;
+    }
+
     public static void drawCenteredText(
             GuiGraphicsExtractor graphics,
             Font font,

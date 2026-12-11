@@ -24,6 +24,9 @@ public class SandboxModMenuScreen extends Screen {
     private static final int ROW_HEIGHT = 36;
     private static final int ROW_GAP = 6;
     private static final int FOOTER_HEIGHT = 34;
+    private static final int TOGGLE_WIDTH = 82;
+    private static final int TOGGLE_HEIGHT = 20;
+    private static final int CLOSE_WIDTH = 90;
 
     private final Screen parent;
     private List<SandboxModule> sandboxModules;
@@ -44,49 +47,45 @@ public class SandboxModMenuScreen extends Screen {
 
         this.sandboxModules = ModuleManager.getInstance().getModulesByCategory(SandboxModule.CATEGORY_SANDBOX);
 
-        this.panelWidth = Math.min(380, this.width - 32);
+        this.panelWidth = Math.min(440, this.width - 32);
         int contentHeight = Math.max(1, sandboxModules.size()) * (ROW_HEIGHT + ROW_GAP) + 10;
         this.panelHeight = HEADER_HEIGHT + CATEGORY_BAR_HEIGHT + contentHeight + FOOTER_HEIGHT;
         this.panelX = (this.width - this.panelWidth) / 2;
         this.panelY = (this.height - this.panelHeight) / 2;
 
         int listStartY = this.panelY + HEADER_HEIGHT + CATEGORY_BAR_HEIGHT + 8;
-        int toggleWidth = 82;
-        int toggleHeight = 20;
 
         for (int i = 0; i < sandboxModules.size(); i++) {
             SandboxModule module = sandboxModules.get(i);
+            if (module.isAlwaysOn()) {
+                // Always-on modules keep their active behavior without needing a toggle button.
+                continue;
+            }
             int rowY = listStartY + i * (ROW_HEIGHT + ROW_GAP);
-            int btnX = this.panelX + this.panelWidth - toggleWidth - 18;
-            int btnY = rowY + (ROW_HEIGHT - toggleHeight) / 2;
+            int btnX = this.panelX + this.panelWidth - TOGGLE_WIDTH - 18;
+            int btnY = rowY + (ROW_HEIGHT - TOGGLE_HEIGHT) / 2;
 
-            boolean alwaysOn = module.isAlwaysOn();
-            SandboxButton toggleButton = new SandboxButton(
+            addRenderableWidget(new SandboxButton(
                     btnX,
                     btnY,
-                    toggleWidth,
-                    toggleHeight,
-                    Component.literal(alwaysOn ? "ALWAYS ON" : (module.isEnabled() ? "ENABLED" : "DISABLED")),
+                    TOGGLE_WIDTH,
+                    TOGGLE_HEIGHT,
+                    Component.literal(module.isEnabled() ? "ENABLED" : "DISABLED"),
                     null,
                     module.isEnabled(),
                     button -> {
-                        if (!module.isAlwaysOn()) {
-                            module.toggle();
-                            button.setMessage(Component.literal(module.isEnabled() ? "ENABLED" : "DISABLED"));
-                            button.setHighlighted(module.isEnabled());
-                        }
+                        module.toggle();
+                        button.setMessage(Component.literal(module.isEnabled() ? "ENABLED" : "DISABLED"));
+                        button.setHighlighted(module.isEnabled());
                     }
-            );
-            toggleButton.setReadOnly(alwaysOn);
-            addRenderableWidget(toggleButton);
+            ));
         }
 
         // Footer Close button
-        int closeWidth = 90;
         addRenderableWidget(new SandboxButton(
-                this.panelX + this.panelWidth - closeWidth - 12,
+                this.panelX + this.panelWidth - CLOSE_WIDTH - 12,
                 this.panelY + this.panelHeight - 27,
-                closeWidth,
+                CLOSE_WIDTH,
                 20,
                 Component.literal("Close"),
                 btn -> this.onClose()
@@ -157,21 +156,28 @@ public class SandboxModMenuScreen extends Screen {
         SandboxRenderUtils.drawText(graphics, this.font, countText,
                 panelX + panelWidth - countW - 14, catY + 8, SandboxTheme.TEXT_MUTED, false);
 
-        // Module row labels
+        // Module row labels (trimmed to fit cleanly left of any toggle button or card border)
         int listStartY = panelY + HEADER_HEIGHT + CATEGORY_BAR_HEIGHT + 8;
+        int textX = panelX + 22;
+        int cardRight = panelX + panelWidth - 12;
         for (int i = 0; i < sandboxModules.size(); i++) {
             SandboxModule module = sandboxModules.get(i);
             int rowY = listStartY + i * (ROW_HEIGHT + ROW_GAP);
+            int rightLimit = module.isAlwaysOn()
+                    ? (cardRight - 10)
+                    : (panelX + panelWidth - TOGGLE_WIDTH - 26);
+            int maxTextWidth = Math.max(40, rightLimit - textX);
 
-            SandboxRenderUtils.drawText(graphics, this.font, module.getName(),
-                    panelX + 22, rowY + 8, SandboxTheme.TEXT_PRIMARY, false);
-            SandboxRenderUtils.drawText(graphics, this.font, module.getDescription(),
-                    panelX + 22, rowY + 20, SandboxTheme.TEXT_MUTED, false);
+            SandboxRenderUtils.drawTrimmedText(graphics, this.font, module.getName(),
+                    textX, rowY + 8, maxTextWidth, SandboxTheme.TEXT_PRIMARY, false);
+            SandboxRenderUtils.drawTrimmedText(graphics, this.font, module.getDescription(),
+                    textX, rowY + 20, maxTextWidth, SandboxTheme.TEXT_MUTED, false);
         }
 
-        // Footer status text
-        SandboxRenderUtils.drawText(graphics, this.font, "HUDs & game screens remain vanilla",
-                panelX + 14, panelY + panelHeight - 21, SandboxTheme.TEXT_MUTED, false);
+        // Footer status text (trimmed so it never overlaps the Close button)
+        int footerMaxWidth = Math.max(40, (panelX + panelWidth - CLOSE_WIDTH - 20) - (panelX + 14));
+        SandboxRenderUtils.drawTrimmedText(graphics, this.font, "HUDs & game screens remain vanilla",
+                panelX + 14, panelY + panelHeight - 21, footerMaxWidth, SandboxTheme.TEXT_MUTED, false);
     }
 
     @Override

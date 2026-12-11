@@ -12,7 +12,7 @@ public final class MinimalTelemetryModule extends SandboxModule {
         super(
                 "sandbox_telemetry",
                 "Sandbox Telemetry",
-                "Always-on sandbox reference module (cannot be toggled off).",
+                "Always-on sandbox reference module.",
                 CATEGORY_SANDBOX,
                 true,
                 true
