@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "tuntuns-client",
+  "version": "${version}",
+  "name": "TunTun's Client",
+  "description": "Lightweight Fabric client mod featuring an original black-and-grey sandbox interface for the Main Menu, Multiplayer Menu, and Right Shift Sandbox Menu.",
+  "authors": [
+    "TunTun"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.tuntun.client.TunTunClientMod"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "tuntuns-client.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
